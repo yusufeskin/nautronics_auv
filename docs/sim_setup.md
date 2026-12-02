@@ -24,30 +24,14 @@ Do the steps **in order**. Each step ends with a check; don't move on until it p
 
 Follow the official guide: <https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html>.
 
-Install **`ros-humble-desktop`** (not `desktop-full`) together with the dev tools:
+Install **`ros-humble-desktop`** together with the **`ros-dev-tools`**.
 
-```bash
-sudo apt install ros-humble-desktop ros-dev-tools python3-pip
-```
-
-Source ROS in every terminal and initialize rosdep:
+Execute it to add sourcing code into the bashrc file :
 
 ```bash
 echo 'source /opt/ros/humble/setup.bash' >> ~/.bashrc
 source ~/.bashrc
-
-sudo rosdep init   # skip if it says it's already initialized
-rosdep update
 ```
-
-**Check:**
-
-```bash
-ros2 run demo_nodes_cpp talker
-```
-
-You should see `Publishing: 'Hello World: 1'` messages. Stop it with Ctrl+C.
-
 ## 2. Gazebo Harmonic
 
 Official guide: <https://gazebosim.org/docs/harmonic/install_ubuntu>.

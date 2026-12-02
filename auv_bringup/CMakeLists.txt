@@ -24,6 +24,7 @@ install(PROGRAMS
   scripts/compare_odometry.py
   scripts/imu_covariance.py
   scripts/depth_to_pose.py
+  scripts/analyze_guidance_bag.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

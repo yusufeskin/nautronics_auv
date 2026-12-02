@@ -134,7 +134,7 @@ def generate_launch_description():
         arguments=['-d', rviz_config_path],
         condition=IfCondition(use_rviz)
     )
-
+    
     return LaunchDescription([
         rviz_arg,
         sim_time_arg,
@@ -148,7 +148,6 @@ def generate_launch_description():
         spawn_torpedo2,
         sim_dvl,
         SetEnvironmentVariable('__NV_PRIME_RENDER_OFFLOAD', '1'),
-        SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia'),
-        SetEnvironmentVariable('GZ_SIM_RENDER_ENGINE', 'ogre2'),
-        rviz_node
+        SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia')
+        # rviz_node
     ])

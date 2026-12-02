@@ -7,7 +7,9 @@ import rclpy
 import numpy as np
 from rclpy.lifecycle import LifecycleNode, LifecycleState, TransitionCallbackReturn
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Image, CompressedImage
+from sensor_msgs.msg import Image
+from foxglove_msgs.msg import RawImage as FoxgloveRawImage
+
 from cv_bridge import CvBridge
 from ultralytics import YOLO
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
@@ -87,10 +89,11 @@ class UniversalYoloLifecycleNode(LifecycleNode):
         self.target_publisher = self.create_lifecycle_publisher(
             DetectionArray, det_topic, qos_profile=qos_profile_sensor_data)
         self.debug_publisher = self.create_lifecycle_publisher(
-            CompressedImage, '/yolo_debug_image/compressed', qos_profile=qos_profile_sensor_data)
+            Image, '/yolo_debug_image', qos_profile=qos_profile_sensor_data)
+        
         return TransitionCallbackReturn.SUCCESS
 
-
+        
     
 
     def on_activate(self, state: LifecycleState) -> TransitionCallbackReturn:
@@ -175,9 +178,9 @@ class UniversalYoloLifecycleNode(LifecycleNode):
             self.target_publisher.publish(detections_msg)
 
             debug_frame = draw_debug(frame, results, detections_msg, self.model_type)
-            debug_msg = build_compressed_msg(debug_frame, msg.header)
-            if debug_msg:
-                self.debug_publisher.publish(debug_msg)
+            debug_msg = self.bridge.cv2_to_imgmsg(debug_frame, encoding="bgr8", header=msg.header)
+            self.debug_publisher.publish(debug_msg)
+
         except Exception as e:
             self.get_logger().error(f'image_callback hatası: {e}\n{traceback.format_exc()}')
 

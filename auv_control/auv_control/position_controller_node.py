@@ -121,7 +121,7 @@ class PositionControllerNode(Node):
             return
         p, q = msg.pose.position, msg.pose.orientation
         v, a = msg.velocity.linear, msg.acceleration.linear
-        self.reference = Reference(p.x, p.y, p.z, yaw_of(q), v.x, v.y, a.x, a.y)
+        self.reference = Reference(p.x, p.y, p.z, yaw_of(q), v.x, v.y, a.x, a.y, v.z)
         self.ff_time = self.now()
 
     def _latch_current_pose(self):
@@ -190,7 +190,7 @@ class PositionControllerNode(Node):
         ref = self.reference
         if self.ff_time is not None and now - self.ff_time > self.reference_timeout:
             # Guidance went quiet: keep its last pose, drop its feedforward.
-            ref.vx_ff = ref.vy_ff = ref.ax_ff = ref.ay_ff = 0.0
+            ref.vx_ff = ref.vy_ff = ref.ax_ff = ref.ay_ff = ref.vz_ff = 0.0
             self.ff_time = None
 
         dvl_ok = self.dvl_time is not None and now - self.dvl_time < self.dvl_timeout

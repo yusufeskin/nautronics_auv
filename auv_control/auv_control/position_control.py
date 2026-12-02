@@ -15,11 +15,16 @@ Per axis, matching what each RC channel means in ALT_HOLD:
                       acceleration is added in stick units (vel_ka): extra
                       push to speed up, less push (or reverse) to slow down.
   z    (heave)        the channel is a climb-rate demand and ArduSub closes
-  yaw                 the rate loop itself, so we only send error x gain,
-                      capped. A PID here would close the same loop twice.
+                      the rate loop itself: climb rate = reference vz +
+                      depth_kp * error, divided by the measured climb rate
+                      per unit stick (linear, ~1.1 m/s in sim). No PID: it
+                      would close ArduSub's loop a second time.
+  yaw                 also a rate demand; P only, capped.
 
 When every error is inside its deadband the demand is exactly zero, the
-sticks centre and ArduSub holds depth and heading on its own.
+sticks centre and ArduSub holds depth and heading on its own. The depth
+deadband applies only to a reference that is not moving vertically: on a
+moving one it would make the vehicle stop and go.
 """
 import bisect
 import math
@@ -81,7 +86,8 @@ class ControllerParams:
     yaw_kp: float = 1.0           # [1/rad]
     max_yaw: float = 0.5
     yaw_deadband: float = math.radians(1.0)
-    depth_kp: float = 1.0         # [1/m]
+    depth_kp: float = 1.0         # [1/s]  depth error -> extra climb rate
+    heave_speed_per_stick: float = 1.1  # [m/s] measured climb rate at heave = 1
     max_heave: float = 0.5
     depth_deadband: float = 0.03  # [m]
     pos_tolerance: float = 0.15   # [m]    "at setpoint" thresholds
@@ -113,6 +119,7 @@ class Reference:
     vy_ff: float = 0.0
     ax_ff: float = 0.0  # feedforward acceleration in odom [m/s^2]
     ay_ff: float = 0.0
+    vz_ff: float = 0.0  # feedforward climb rate [m/s], + up
 
 
 @dataclass
@@ -193,8 +200,9 @@ class PositionController:
             d.yaw = clamp(p.yaw_kp * e_yaw, p.max_yaw)
 
         e_z = r.z - s.z
-        if abs(e_z) > p.depth_deadband:
-            d.heave = clamp(p.depth_kp * e_z, p.max_heave)
+        if r.vz_ff != 0.0 or abs(e_z) > p.depth_deadband:
+            climb = r.vz_ff + p.depth_kp * e_z
+            d.heave = clamp(climb / p.heave_speed_per_stick, p.max_heave)
 
         return d
 

@@ -161,3 +161,18 @@ def test_acceleration_feedforward_is_rotated_into_body_frame():
                                       Reference(0, 0, 0, math.pi / 2, ax_ff=0.1), DT)
     assert d.sway == pytest.approx(-p.vel_ka * 0.1)
     assert d.surge == pytest.approx(0.0, abs=1e-9)
+
+
+def test_vertical_feedforward_commands_climb_rate_with_no_error():
+    p = ControllerParams()
+    d = make().compute(State(0, 0, -1.0, 0, 0, 0), Reference(0, 0, -1.0, 0, vz_ff=-0.11), DT)
+    assert d.heave == pytest.approx(-0.11 / p.heave_speed_per_stick)
+
+
+def test_depth_deadband_only_when_reference_is_not_moving_vertically():
+    p = ControllerParams()
+    small = p.depth_deadband / 2
+    holding = make().compute(State(0, 0, -1.0, 0, 0, 0), Reference(0, 0, -1.0 - small, 0), DT)
+    moving = make().compute(State(0, 0, -1.0, 0, 0, 0), Reference(0, 0, -1.0 - small, 0, vz_ff=-0.05), DT)
+    assert holding.heave == 0.0
+    assert moving.heave == pytest.approx((-0.05 - p.depth_kp * small) / p.heave_speed_per_stick)

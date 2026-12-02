@@ -40,13 +40,17 @@ position_controller:
     vel_ka: 0.09             # [stick per m/s^2]
     max_thrust: 0.4          # surge/sway output limit, [0, 1]  (~0.9 m/s in sim)
 
-    # Yaw and depth: P only - ArduSub closes the rate loop on ch4 / ch3
+    # Yaw and depth: ArduSub closes the rate loop on ch4 / ch3
     yaw_kp: 1.0              # demand per rad of yaw error
     max_yaw: 0.5
     yaw_deadband_deg: 1.0
-    depth_kp: 1.0            # demand per m of depth error
+    depth_kp: 1.0            # [1/s] climb rate per m of depth error, on top of guidance vz
+    # Climb rate at heave = 1 (outside the throttle deadzone). Linear: ALT_HOLD
+    # turns ch3 into a climb-rate demand. Sim, stick_calibration 2026-12-02:
+    # 1.07 up, 1.2 down. Re-measure on the real vehicle.
+    heave_speed_per_stick: 1.1
     max_heave: 0.5
-    depth_deadband: 0.03     # [m]
+    depth_deadband: 0.03     # [m] only while the reference is not moving vertically
 
     # "At setpoint" thresholds (/controller/at_setpoint)
     pos_tolerance: 0.15      # [m]

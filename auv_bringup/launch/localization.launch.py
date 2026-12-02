@@ -39,6 +39,14 @@ def generate_launch_description():
         ),
 
         Node(
+            package='auv_bringup',
+            executable='depth_to_pose.py',
+            name='depth_to_pose',
+            parameters=[{'use_sim_time': use_sim_time}],
+            output='screen'
+        ),
+
+        Node(
             package='robot_localization',
             executable='ekf_node',
             name='ekf_filter_node',

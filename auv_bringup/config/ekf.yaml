@@ -41,3 +41,15 @@ ekf_filter_node:
 
     odom0_differential: false
     odom0_queue_size: 10
+
+    # Depth (pressure sensor) via depth_to_pose.py: absolute z only.
+    # Without it z is the integral of DVL vz and drifts (5 cm seen in sim).
+    pose0: /depth/pose
+    pose0_config: [false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    pose0_differential: false
+    pose0_relative: false
+    pose0_queue_size: 10

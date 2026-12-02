@@ -17,8 +17,6 @@
   <depend>nav_msgs</depend>
   <depend>marine_acoustic_msgs</depend>
 
-  <exec_depend>realsense2_camera</exec_depend>
-  <exec_depend>realsense2_description</exec_depend>
   <exec_depend>image_transport_plugins</exec_depend>
   <exec_depend>ros2launch</exec_depend>
 

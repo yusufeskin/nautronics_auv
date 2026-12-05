@@ -23,6 +23,7 @@ endif()
 install(PROGRAMS
   scripts/compare_odometry.py
   scripts/imu_covariance.py
+  scripts/yaw_convention_check.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
